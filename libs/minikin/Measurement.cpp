@@ -24,6 +24,9 @@
 #include "LayoutSplitter.h"
 #include "minikin/GraphemeBreak.h"
 #include "minikin/LayoutCache.h"
+#ifdef __ANDROID__
+#include <minikin_hotpath_rs.h>
+#endif
 
 namespace {
 bool isAsciiOrBidiControlCharacter(uint16_t c) {
@@ -57,6 +60,17 @@ static float getRunAdvance(const float* advances, const uint16_t* buf, size_t la
     float advance = 0.0f;
     size_t lastCluster = start;
     float clusterWidth = 0.0f;
+#ifdef __ANDROID__
+    if (offset > start) {
+        size_t lastRel = 0;
+        float lastVal = 0.0f;
+        if (minikin_rs_sum_run_advance(advances + (start - layoutStart), offset - start, &advance,
+                                       &lastRel, &lastVal) != 0) {
+            lastCluster = start + lastRel;
+            clusterWidth = lastVal;
+        }
+    }
+#else
     for (size_t i = start; i < offset; i++) {
         float charAdvance = advances[i - layoutStart];
         if (charAdvance != 0.0f) {
@@ -65,6 +79,7 @@ static float getRunAdvance(const float* advances, const uint16_t* buf, size_t la
             clusterWidth = charAdvance;
         }
     }
+#endif
     if (offset < start + count && !isAsciiOrBidiControlCharacter(buf[offset]) &&
         advances[offset - layoutStart] == 0.0f) {
         // In the middle of a cluster, distribute width of cluster so that each grapheme cluster

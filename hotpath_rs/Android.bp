@@ -1,0 +1,17 @@
+// SPDX-FileCopyrightText: The Yasvara Project
+// SPDX-License-Identifier: Apache-2.0
+
+package {
+    default_applicable_licenses: ["Android-Apache-2.0"],
+}
+
+rust_ffi_static {
+    name: "libminikin_hotpath_rs",
+    crate_name: "minikin_hotpath_rs",
+    edition: "2024",
+    srcs: ["src/lib.rs"],
+    export_include_dirs: ["include"],
+    visibility: [
+        "//frameworks/minikin:__subpackages__",
+    ],
+}

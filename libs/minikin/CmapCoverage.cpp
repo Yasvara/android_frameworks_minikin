@@ -25,6 +25,9 @@
 #include "minikin/SparseBitSet.h"
 
 #include "MinikinInternal.h"
+#ifdef __ANDROID__
+#include <minikin_hotpath_rs.h>
+#endif
 
 namespace minikin {
 
@@ -223,6 +226,31 @@ static bool getCoverageFormat12(std::vector<uint32_t>& coverage, const uint8_t* 
         android_errorWriteLog(0x534e4554, "25645298");
         return false;
     }
+#ifdef __ANDROID__
+    if (coverage.empty() && nGroups > 0) {
+        coverage.resize(static_cast<size_t>(nGroups) * 2);
+        uint32_t outLen = 0;
+        const int32_t rc = minikin_rs_cmap12_decode_groups(data + kFirstGroupOffset, nGroups,
+                                                           coverage.data(), &outLen);
+        coverage.resize(outLen);
+        if (rc == 0) {
+            return true;
+        }
+        if (rc == 1) {
+            android_errorWriteLog(0x534e4554, "62134807");
+            return true;
+        }
+        if (rc == -1) {
+            android_errorWriteLog(0x534e4554, "26413177");
+            return false;
+        }
+        if (rc == -3) {
+            android_errorWriteLog(0x534e4554, "62134807");
+        }
+        android_errorWriteLog(0x534e4554, "32178311");
+        return false;
+    }
+#endif
     for (uint32_t i = 0; i < nGroups; i++) {
         uint32_t groupOffset = kFirstGroupOffset + i * kGroupSize;
         uint32_t start = readU32(data, groupOffset + kStartCharCodeOffset);

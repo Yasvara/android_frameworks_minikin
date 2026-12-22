@@ -17,6 +17,9 @@
 #include "minikin/SparseBitSet.h"
 
 #include "MinikinInternal.h"
+#ifdef __ANDROID__
+#include <minikin_hotpath_rs.h>
+#endif
 
 namespace minikin {
 
@@ -135,6 +138,10 @@ uint32_t SparseBitSet::nextSetBit(uint32_t fromIndex) const {
     if (mData == nullptr || fromIndex >= mData->mMaxVal) {
         return kNotFound;
     }
+#ifdef __ANDROID__
+    return minikin_rs_sparse_bitset_next_set_bit(mData->bitmaps(), mData->indices(), mData->mMaxVal,
+                                                 mData->mZeroPageIndex, fromIndex);
+#else
     uint32_t fromPage = fromIndex >> kLogValuesPerPage;
     const element* bitmap = mData->bitmaps() + mData->indices()[fromPage];
     uint32_t offset = (fromIndex & kPageMask) >> kLogBitsPerEl;
@@ -163,6 +170,7 @@ uint32_t SparseBitSet::nextSetBit(uint32_t fromIndex) const {
         }
     }
     return kNotFound;
+#endif
 }
 
 // static

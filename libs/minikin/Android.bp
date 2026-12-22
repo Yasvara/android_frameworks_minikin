@@ -149,6 +149,9 @@ cc_library {
             shared_libs: [
                 "libicu",
             ],
+            static_libs: [
+                "libminikin_hotpath_rs",
+            ],
             export_shared_lib_headers: [
                 "libicu",
             ],
